@@ -22,13 +22,6 @@ async def main():
     await r.ping()                      # fail now if Redis is not running
     print("redis ok")
 
-    # sanity check: write a key with 30s expiry, read its TTL back.
-    # much less than 30 means Redis' clock is off, so our expire(5) would misbehave.
-    await r.set("__clock_probe", "1", ex=30)
-    ttl = await r.ttl("__clock_probe")
-    if ttl < 25:
-        print(f"ВНИМАНИЕ: часы Redis разошлись с хостом, TTL 30 сек -> {ttl}")
-
     n = 0                               # frames processed so far
     last_id = -1                        # highest update id seen
     while True: # reconnect
